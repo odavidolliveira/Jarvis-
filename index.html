@@ -3,345 +3,181 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#000000">
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#010409">
+<title>Jarvis</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script>
-// Instalar app, igual à Rede: capturar o convite do navegador logo no head.
-window.__jarvisConviteInstalar=null;
-window.__jarvisAppInstalado=false;
-(function(){
-  function modoInstalado(){try{return window.matchMedia('(display-mode: standalone)').matches||window.matchMedia('(display-mode: fullscreen)').matches||window.navigator.standalone===true;}catch(e){return false;}}
-  function aplicar(v){window.__jarvisAppInstalado=!!v;document.documentElement.classList.toggle('jarvis-app-instalado',window.__jarvisAppInstalado);window.dispatchEvent(new Event('jarvis-instalar-pronto'));}
-  aplicar(modoInstalado());
-  window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__jarvisConviteInstalar=e;aplicar(modoInstalado());});
-  window.addEventListener('appinstalled',function(){window.__jarvisConviteInstalar=null;aplicar(true);});
-})();
-</script>
-<style>html.jarvis-app-instalado #btn-instalar{display:none!important}</style>
-<title>Assistente</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:#010409;color:#dbeafe;font-family:system-ui,Arial,sans-serif;height:100vh;height:100dvh;overflow:hidden;display:flex;flex-direction:column;align-items:center;padding:12px 16px 8px}
-#data-topo{width:100%;text-align:center;color:#7dd3fc;font-size:17px}
-#topo{position:sticky;top:0;z-index:10;background:#010409;width:100%;display:flex;flex-direction:column;align-items:center;padding-top:6px}
-#aviso-alarme{width:100%;max-width:640px;margin-top:12px;padding:12px 16px;border-radius:14px;border:1px solid #f59e0b;background:#451a03;color:#fde68a;font-size:15px;text-align:center;display:none}
-/* Só círculos: cada círculo leva para a aba da interface do assunto. */
-#espacos{width:100%;max-width:640px;display:flex;flex-direction:row;flex-wrap:wrap;gap:14px;justify-content:center;margin-top:10px}
-.circulo{display:flex;flex-direction:column;align-items:center;gap:6px}
-.circulo span{font-size:11px;color:#94a3b8}
-.espaco{width:72px;height:72px;border-radius:50%;border:2px solid #0ea5e9;background:#082f49;color:#bae6fd;font-size:30px;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;box-shadow:0 0 16px rgba(14,165,233,.35)}
-.espaco:active{background:#0c4a6e}
-#interface{width:100%;max-width:640px;display:none;flex-direction:column;gap:12px;margin-top:14px}
-#interface.aberta{display:flex}#conteudo-interface .proximo{background:linear-gradient(135deg,#14b8a6,#0ea5e9);border-radius:20px;padding:18px;color:#fff;display:flex;align-items:center;gap:14px;box-shadow:0 10px 30px rgba(20,184,166,.35)}#conteudo-interface .proximo small{display:block;font-size:11px;letter-spacing:2px;opacity:.85}#conteudo-interface .proximo strong{display:block;font-size:24px;margin-top:4px}#conteudo-interface .proximo span{font-size:13px;opacity:.9}#conteudo-interface .proximo .check{margin-left:auto;width:52px;height:52px;border-radius:50%;border:0;background:#fff;color:#0f766e;font-size:24px;cursor:pointer;flex:none}#conteudo-interface .bloco{display:flex;align-items:center;gap:10px;background:#0b1220;border:1px solid #155e75;border-radius:16px;padding:14px 16px;color:#e2e8f0}#conteudo-interface .bloco b{margin-left:auto;color:#7dd3fc}#conteudo-interface .item{background:#0b1220;border:1px solid #155e75;border-radius:16px}#conteudo-interface .item.novo button{background:linear-gradient(135deg,#0284c7,#0ea5e9);color:#fff;border:0;border-radius:14px;padding:14px 20px;font-size:16px;font-weight:700;cursor:pointer}
-#interface .voltar{align-self:flex-start;padding:8px 16px;border-radius:999px;border:1px solid #334155;background:#0b1220;color:#e2e8f0;font-size:14px;cursor:pointer}
-.item{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:14px;border:2px solid #0ea5e9;background:#082f49;box-shadow:0 0 16px rgba(14,165,233,.35);font-size:16px;color:#bae6fd}
-.item input{flex:1;min-width:0;background:transparent;border:0;outline:none;color:#bae6fd;font-size:16px;font-family:inherit}
-.item .apagar{flex:none;width:32px;height:32px;border-radius:50%;border:1px solid #334155;background:none;color:#94a3b8;font-size:15px;cursor:pointer}
-.item.novo{border-style:dashed;box-shadow:none}
-.item.novo .mais{flex:none;width:32px;height:32px;border-radius:50%;border:2px solid #0ea5e9;background:#082f49;color:#7dd3fc;font-size:18px;cursor:pointer}
-#conteudo-interface{display:flex;flex-direction:column;gap:12px;overflow-y:auto;max-height:56vh;padding:2px}
-.item span{flex:1}
-.core{width:min(56vw,200px);height:min(56vw,200px);margin:12px auto 8px;cursor:pointer;border:0;background:transparent;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-.core svg{width:100%;height:100%;filter:drop-shadow(0 0 18px #0ea5e9)}
-.core.ouvindo svg{animation:girar 1.2s linear infinite}
+html,body{height:100%}
+body{background:#000;overflow:hidden;display:flex;align-items:center;justify-content:center;font-family:system-ui,Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+#bola{position:relative;width:min(62vw,300px);height:min(62vw,300px);border:0;border-radius:50%;cursor:pointer;padding:0;background:radial-gradient(circle at 35% 30%,#e0f2fe 0%,#38bdf8 32%,#0369a1 62%,#082f49 100%);box-shadow:0 0 50px rgba(56,189,248,.55),0 0 130px rgba(14,165,233,.28),inset 0 0 42px rgba(186,230,253,.45);animation:respirar 4s ease-in-out infinite;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+#bola .anel{position:absolute;inset:-16px;border-radius:50%;border:2px dashed rgba(125,211,252,.5);animation:girar 14s linear infinite}
+#bola .nucleo{position:absolute;left:50%;top:50%;width:34%;height:34%;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff 0%,#bae6fd 45%,#0ea5e9 85%);box-shadow:0 0 30px rgba(56,189,248,.9)}
+#bola .halo{position:absolute;inset:-52px;border-radius:50%;background:radial-gradient(circle,rgba(14,165,233,.30) 0%,rgba(14,165,233,0) 68%);pointer-events:none}
+body.ouvindo #bola{animation:pulsar 1.1s ease-in-out infinite;box-shadow:0 0 80px rgba(56,189,248,.9),0 0 180px rgba(14,165,233,.5),inset 0 0 50px rgba(186,230,253,.7)}
+body.ouvindo #bola .anel{animation-duration:1.6s;border-color:rgba(186,230,253,.95)}
+body.falando #bola{animation:pulsar 0.8s ease-in-out infinite;box-shadow:0 0 100px rgba(56,189,248,1),0 0 200px rgba(14,165,233,.6),inset 0 0 60px rgba(255,255,255,.6)}
+@keyframes respirar{0%,100%{transform:scale(1)}50%{transform:scale(1.03)}}
+@keyframes pulsar{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
 @keyframes girar{to{transform:rotate(360deg)}}
-.botoes{width:100%;max-width:640px;display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:6px}
-.botoes button{padding:13px 22px;border-radius:999px;border:1px solid #334155;background:#0b1220;color:#e2e8f0;font-size:16px;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-.botoes button:active{background:#0c4a6e;border-color:#0ea5e9}
-#status{width:100%;max-width:640px;min-height:44px;display:flex;align-items:center;justify-content:center;text-align:center;color:#bae6fd;font-size:18px;line-height:1.4;padding:0 16px;margin-top:8px}
-#digitar{width:100%;max-width:640px;display:flex;gap:8px;margin-top:18px}
-#digitar input{flex:1;padding:12px;border-radius:12px;border:1px solid #155e75;background:#020617;color:#fff}
-#digitar button{padding:12px 14px;border-radius:12px;border:1px solid #0ea5e9;background:#082f49;color:#bae6fd}
-#ia{width:100%;max-width:640px;display:flex;gap:10px;align-items:center;justify-content:center}
-#ia button{padding:4px 10px;border-radius:999px;border:1px solid #334155;background:none;color:#334155;font-size:11px;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-#ia span{color:#334155;font-size:11px}
-#conta{width:100%;max-width:640px;margin-top:8px;text-align:center}
-#conta>button{background:none;border:0;color:#334155;font-size:11px}
-#fim{width:100%;max-width:640px;text-align:center;margin-top:auto;padding-top:20px}
-#conta-form{display:none;background:#0f172a;border:1px solid #1e293b;border-radius:16px;padding:12px;margin-top:8px;text-align:left}
-#conta-form input{width:100%;padding:12px;border-radius:12px;border:1px solid #1e293b;background:#0f172a;color:#fff;margin-bottom:8px}
-#conta-form button{padding:10px 14px;border-radius:12px;border:1px solid #0ea5e9;background:#082f49;color:#bae6fd;margin-right:8px}
 </style>
 </head>
 <body>
-<div id="topo">
-<div id="data-topo"></div>
-<button class="core" id="nucleo" onclick="ouvir()" aria-label="Ouvir">
-<svg viewBox="0 0 220 220" fill="none">
-<circle cx="110" cy="110" r="96" stroke="#38bdf8" stroke-width="3" stroke-dasharray="38 12"/>
-<circle cx="110" cy="110" r="80" stroke="#0ea5e9" stroke-width="2" stroke-dasharray="58 18"/>
-<circle cx="110" cy="110" r="60" stroke="#38bdf8" stroke-width="2"/>
-<circle cx="110" cy="110" r="36" fill="#082f49" stroke="#0ea5e9" stroke-width="2"/>
-<circle cx="110" cy="110" r="14" fill="#bae6fd"/>
-<circle cx="110" cy="22" r="5" fill="#38bdf8"/>
-<circle cx="150" cy="182" r="4" fill="#7dd3fc"/>
-</svg>
-</button>
-<div id="status">Toque no círculo para falar.</div>
-</div>
-<div id="aviso-alarme"></div>
-<div id="espacos">
-<div class="circulo"><button class="espaco" onclick="abrirInterface('Mercado')" aria-label="Mercado">🛒</button><span>Mercado</span></div>
-<div class="circulo"><button class="espaco" onclick="abrirInterface('Lembretes')" aria-label="Lembretes">📋</button><span>Lembretes</span></div>
-<div class="circulo"><button class="espaco" onclick="abrirInterface('Rotina')" aria-label="Rotina">🕐</button><span>Rotina</span></div>
-<div class="circulo"><button class="espaco" onclick="abrirInterface('Água')" aria-label="Água">💧</button><span>Água</span></div>
-<div class="circulo"><button class="espaco" onclick="abrirInterface('Avisos')" aria-label="Avisos">🔔</button><span>Avisos</span></div><div class="circulo"><button class="espaco" onclick="abrirInterface('99Freelas')" aria-label="99Freelas">💼</button><span>99Freelas</span></div><div class="circulo"><button class="espaco" onclick="abrirInterface('Finanças')" aria-label="Finanças">💰</button><span>Finanças</span></div><div class="circulo"><button class="espaco" onclick="abrirInterface('Pets')" aria-label="Pets">🐾</button><span>Pets</span></div>
-</div>
-<div id="interface">
-<div id="conteudo-interface" style="display:flex;flex-direction:column;gap:12px"></div>
-</div>
-<div id="fim">
-<div id="conta">
-<button onclick="document.getElementById('conta-form').style.display=document.getElementById('conta-form').style.display==='block'?'none':'block'">Conta</button>
-<div id="conta-form">
-<input id="login-email" type="email" placeholder="…">
-<input id="login-senha" type="password" placeholder="…">
-<button onclick="entrarJarvis()">Entrar</button><button onclick="criarContaJarvis()">Criar conta</button><button onclick="sairJarvis()">Sair</button><button id="btn-instalar" onclick="instalarApp()">Instalar app</button>
-<p id="conta-aviso" style="color:#94a3b8;font-size:13px;margin-top:8px"></p>
-<div id="conta-on" style="display:none">Logado como <b id="conta-email" style="color:#38bdf8"></b></div>
-</div>
-</div>
-</div>
+<button id="bola" aria-label="Jarvis"><span class="halo"></span><span class="anel"></span><span class="nucleo"></span></button>
 <script>
-const chat=document.getElementById('status');
-// Sem campo de digitar: só voz, pelo círculo.
-// Conta na nuvem, igual à Rede: mesmo projeto Supabase da Rede Cristã,
-// chaves públicas. Senha ninguém vê. Dados só o dono vê.
+// Jarvis — etapa 1: só a bola. Toca para ligar/desligar o microfone.
+// Segura a bola para digitar a chave do Gemini (fica só neste celular).
+// Conta Supabase só para manter a sessão (a tela de login chega na etapa 3).
 const SUPABASE_URL="https://eamgzqrvsqnsnlmimlei.supabase.co";
 const SUPABASE_ANON_KEY="sb_publishable_4sA1VBSfTc6OB5O7pZvs9A_KY0vvrd9";
-let sb=null, usuarioJarvis=null, nuvemPronta=false;
+let sb=null;
 try{ if(typeof supabase!=='undefined') sb=supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY); }catch(e){}
-function lerLista(ch){try{return JSON.parse(localStorage.getItem(ch)||'[]');}catch(e){return[];}}
-function gravarLista(ch,v){localStorage.setItem(ch,JSON.stringify(v));salvarNuvem();atualizarEspacos();}
-function lerAgua(){const a=Number(localStorage.getItem('jarvis_agua')||0); if(!isFinite(a)||a<0||a>100){localStorage.setItem('jarvis_agua','0');return 0;} return a;}
-function lerAguaMl(){const m=Number(localStorage.getItem('jarvis_agua_ml')||200); if(!isFinite(m)||m<50||m>1000){localStorage.setItem('jarvis_agua_ml','200');return 200;} return m;}
-var assuntoAtual='';
-function esc(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
-function renderInterface(){
- const assunto=assuntoAtual, c=document.getElementById('conteudo-interface');
- const m=lerLista('jarvis_mercado'), l=lerLista('jarvis_lembretes');
- let html='';
- if(assunto==='Mercado'||assunto==='Lembretes'||assunto==='99Freelas'||assunto==='Finanças'||assunto==='Pets'){
-  const lista=assunto==='Mercado'?m:assunto==='Lembretes'?l:lerLista(assunto==='99Freelas'?'jarvis_99freelas':assunto==='Finanças'?'jarvis_financas':'jarvis_pets');html+='<div class="proximo"><div><small>PRÓXIMO</small><strong>'+esc(lista[0]||'Nada por aqui ainda')+'</strong><span>'+esc(assunto)+' · '+lista.length+' '+(lista.length===1?'item':'itens')+'</span></div>'+(lista.length?'<button class="check" onclick="removerItem(0)" aria-label="Concluir">✓</button>':'')+'</div><div class="bloco"><span>'+esc(assunto)+'</span><b>0/'+lista.length+'</b><span>›</span></div>';
-  if(!lista.length) html+='<div class="item"><span>Nada por aqui ainda, senhor. Toque em + para adicionar.</span></div>';
-  html+=lista.map(function(i,idx){return '<div class="item"><input value="'+esc(i)+'" onchange="editarItem('+idx+',this.value)"><button class="apagar" onclick="removerItem('+idx+')" aria-label="Apagar">✕</button></div>';}).join('');
-  html+='<div class="item novo"><input id="novo-item" placeholder="Adicionar..." onkeydown="if(event.keyCode===13)adicionarItem()"><button class="mais" onclick="adicionarItem()" aria-label="Adicionar">+</button></div>';
- }
- if(assunto==='Rotina'){
-  const hs=lerHorarios();
-  if(!hs.length) html+='<div class="item"><span>Nenhum horário salvo neste aparelho.</span></div>';
-  html+=hs.map(function(x,idx){const d=new Date(x.quando);return '<div class="item"><input value="'+esc(String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+' '+x.texto)+'" onchange="editarRotina('+idx+',this.value)"><button class="apagar" onclick="removerRotina('+idx+')" aria-label="Apagar">✕</button></div>';}).join('');
-  html+='<div class="item novo"><input id="novo-item" placeholder="06:10 fazer..." onkeydown="if(event.keyCode===13)adicionarRotina()"><button class="mais" onclick="adicionarRotina()" aria-label="Adicionar">+</button></div>';
- }
- if(assunto==='Água'){const ml=lerAguaMl();html='<div class="item"><span>Hoje: '+lerAgua()+' copos · '+(lerAgua()*ml)+' ml</span></div><div class="item"><button class="mais" onclick="beberAgua()" aria-label="Adicionar um copo">+</button><span>1 copo</span></div><div class="item"><span>ml por copo</span><input type="number" min="50" max="1000" step="50" value="'+ml+'" onchange="editarAguaMl(this.value)"></div>';}
- if(assunto==='Avisos') html='<div class="item"><span>O Jarvis avisa como despertador, na hora certa.</span></div>';
- c.innerHTML=html;
+if(sb){ sb.auth.getSession().catch(function(){}); }
+
+// Mantém a tela acesa enquanto o aplicativo está aberto.
+let travaTela=null;
+async function travarTela(){
+  try{ if('wakeLock' in navigator) travaTela=await navigator.wakeLock.request('screen'); }catch(e){}
 }
-function editarItem(idx,v){const ch=assuntoAtual==='Mercado'?'jarvis_mercado':assuntoAtual==='Lembretes'?'jarvis_lembretes':assuntoAtual==='99Freelas'?'jarvis_99freelas':assuntoAtual==='Finanças'?'jarvis_financas':'jarvis_pets';const lista=lerLista(ch);if(!v.trim()){lista.splice(idx,1);}else{lista[idx]=v.trim();}gravarLista(ch,lista);renderInterface();}
-function removerItem(idx){const ch=assuntoAtual==='Mercado'?'jarvis_mercado':assuntoAtual==='Lembretes'?'jarvis_lembretes':assuntoAtual==='99Freelas'?'jarvis_99freelas':assuntoAtual==='Finanças'?'jarvis_financas':'jarvis_pets';const lista=lerLista(ch);lista.splice(idx,1);gravarLista(ch,lista);renderInterface();}
-function adicionarItem(){const inp=document.getElementById('novo-item');const v=inp.value.trim();if(!v)return;const ch=assuntoAtual==='Mercado'?'jarvis_mercado':assuntoAtual==='Lembretes'?'jarvis_lembretes':assuntoAtual==='99Freelas'?'jarvis_99freelas':assuntoAtual==='Finanças'?'jarvis_financas':'jarvis_pets';const lista=lerLista(ch);lista.push(v);gravarLista(ch,lista);renderInterface();}
-function editarRotina(idx,v){const hs=lerHorarios();const m=v.match(/^(\d{1,2})[:h](\d{2})\s+(.+)$/);if(m){const q=new Date();q.setHours(Number(m[1]),Number(m[2]),0,0);if(q.getTime()<=Date.now())q.setDate(q.getDate()+1);hs[idx]={texto:m[3].trim(),quando:q.getTime(),avisado:false};}else{hs[idx].texto=v.trim();}gravarHorarios(hs);renderInterface();}
-function removerRotina(idx){const hs=lerHorarios();hs.splice(idx,1);gravarHorarios(hs);renderInterface();}
-function adicionarRotina(){const inp=document.getElementById('novo-item');const v=inp.value.trim();if(!v)return;const m=v.match(/^(\d{1,2})[:h](\d{2})\s+(.+)$/);if(!m){status('Diga a hora, senhor: 06:10 fazer...');return;}const q=new Date();q.setHours(Number(m[1]),Number(m[2]),0,0);if(q.getTime()<=Date.now())q.setDate(q.getDate()+1);const hs=lerHorarios();hs.push({texto:m[3].trim(),quando:q.getTime(),avisado:false});gravarHorarios(hs);renderInterface();}
-function editarAgua(v){const n=Math.floor(Number(v));if(isFinite(n)&&n>=0&&n<=100){localStorage.setItem('jarvis_agua',String(n));atualizarEspacos();}}
-function editarAguaMl(v){const m=Math.floor(Number(v));if(isFinite(m)&&m>=50&&m<=1000){localStorage.setItem('jarvis_agua_ml',String(m));renderInterface();atualizarEspacos();}}
-function beberAgua(){const n=lerAgua()+1;localStorage.setItem('jarvis_agua',String(n));localStorage.setItem('jarvis_agua_proxima',String(Date.now()+45*60*1000));atualizarEspacos();renderInterface();status('Anotado, senhor. Hoje já são '+n+' copos ('+(n*lerAguaMl())+' ml). Aviso de novo em 45 minutos.');}
-function abrirInterface(assunto){
- assuntoAtual=assunto;
- document.getElementById('espacos').style.display='none';
- const inter=document.getElementById('interface'); inter.classList.add('aberta');
- const ti=document.getElementById('titulo-interface'); if(ti) ti.textContent=assunto==='Rotina'?'Rotina de hoje':assunto;
- renderInterface();
- try{history.pushState({jarvis:'interface'},'');}catch(e){}
- window.scrollTo(0,0);
-}
-function voltarEspacos(){
- document.getElementById('interface').classList.remove('aberta');
- document.getElementById('espacos').style.display='';
- atualizarEspacos();
-}
-window.addEventListener('popstate',function(){var i=document.getElementById('interface'); if(i&&i.classList.contains('aberta')) voltarEspacos();});
-function atualizarEspacos(){
- const m=lerLista('jarvis_mercado'), l=lerLista('jarvis_lembretes'), a=lerAgua();
- const em=document.getElementById('esp-mercado'); if(em) em.textContent=m.length?m.join(', '):'Lista vazia';
- const emd=document.getElementById('esp-mercado-detalhe'); if(emd) emd.textContent=m.length?m.join('\n'):'A lista do mercado está vazia.';
- const el=document.getElementById('esp-lembretes'); if(el) el.textContent=l.length?l.join('; '):'Nenhum lembrete';
- const eld=document.getElementById('esp-lembretes-detalhe'); if(eld) eld.textContent=l.length?l.join('\n'):'Você não tem lembretes.';
- const ea=document.getElementById('esp-agua'); if(ea) ea.textContent='Hoje: '+a+' copos · '+(a*lerAguaMl())+' ml';
- const ead=document.getElementById('esp-agua-detalhe'); if(ead) ead.textContent='Hoje você bebeu '+a+' copos de água. Diga "bebi água" e eu aviso de novo em 45 minutos.';
- const hs=lerHorarios().filter(function(x){return x.quando>Date.now()-12*60*60*1000;});
- const er=document.getElementById('esp-rotina');
- if(er) er.textContent=hs.length?hs.map(function(x){const d=new Date(x.quando);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+' '+x.texto;}).join('; '):'Nenhum horário salvo neste aparelho';
- const erd=document.getElementById('esp-rotina-detalhe');
- if(erd) erd.textContent=hs.length?hs.map(function(x){const d=new Date(x.quando);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+'  '+x.texto;}).join('\n'):'A rotina fica só neste aparelho, senhor. Para adicionar, diga: me lembra de algo às HH:MM.';
-}
-function lerHorarios(){try{return JSON.parse(localStorage.getItem('jarvis_horarios')||'[]');}catch(e){return[];}}
-function gravarHorarios(v){try{localStorage.setItem('jarvis_horarios',JSON.stringify(v));}catch(e){} atualizarEspacos();}
-function notificarAlarme(txt){
- const b=document.getElementById('aviso-alarme'); if(b){b.textContent='⏰ '+txt; b.style.display='';}
- try{if(window.Notification && Notification.permission==='granted') new Notification('Jarvis', {body:txt});}catch(e){}
- falar(txt);
-}
-async function salvarNuvem(){
-  if(!sb||!usuarioJarvis)return;
-  try{ const r=await sb.from('jarvis_dados').upsert({usuario_id:usuarioJarvis.id,mercado:lerLista('jarvis_mercado'),lembretes:lerLista('jarvis_lembretes'),atualizado_em:new Date().toISOString()},{onConflict:'usuario_id'}); nuvemPronta=!r.error; }catch(e){}
-}
-async function carregarNuvem(){
-  if(!sb||!usuarioJarvis)return;
-  try{
-    const r=await sb.from('jarvis_dados').select('*').eq('usuario_id',usuarioJarvis.id).single();
-    if(r.error&&r.error.code!=='PGRST116'){nuvemPronta=false;return;}
-    if(r.data){nuvemPronta=true;
-      const m=[...new Set([...lerLista('jarvis_mercado'),...(r.data.mercado||[])])];
-      const l=[...new Set([...lerLista('jarvis_lembretes'),...(r.data.lembretes||[])])];
-      localStorage.setItem('jarvis_mercado',JSON.stringify(m));localStorage.setItem('jarvis_lembretes',JSON.stringify(l));
-      await salvarNuvem();
-    } else {nuvemPronta=true;await salvarNuvem();}
-  }catch(e){nuvemPronta=false;}
-}
-function mostrarConta(){
-  const on=document.getElementById('conta-on');
-  if(usuarioJarvis){on.style.display='';document.getElementById('conta-email').textContent=usuarioJarvis.email;}
-  else{on.style.display='none';}
-}
-async function entrarJarvis(){
-  const email=document.getElementById('login-email').value.trim().toLowerCase(), senha=document.getElementById('login-senha').value, aviso=document.getElementById('conta-aviso');
-  if(!sb){aviso.textContent='Sem conexão agora.';return;}
-  const r=await sb.auth.signInWithPassword({email,password:senha});
-  if(r.error){aviso.textContent='E-mail ou senha não conferem.';return;}
-  usuarioJarvis=r.data.user;mostrarConta();await carregarNuvem();falar('Bem-vindo de volta, senhor.');
-}
-async function criarContaJarvis(){
-  const email=document.getElementById('login-email').value.trim().toLowerCase(), senha=document.getElementById('login-senha').value, aviso=document.getElementById('conta-aviso');
-  if(!sb){aviso.textContent='Sem conexão agora.';return;}
-  if(senha.length<6){aviso.textContent='A senha precisa ter pelo menos 6 caracteres.';return;}
-  const r=await sb.auth.signUp({email,password:senha,options:{emailRedirectTo:'https://odavidolliveira.github.io/Jarvis-/'}});
-  if(r.error){aviso.textContent='Não consegui criar a conta.';return;}
-  if(!r.data.session){aviso.textContent='Conta criada! Confirme pelo link do e-mail e depois entre.';return;}
-  usuarioJarvis=r.data.user;mostrarConta();await carregarNuvem();falar('Conta criada, senhor. Bem-vindo.');
-}
-async function sairJarvis(){if(sb)await sb.auth.signOut();usuarioJarvis=null;mostrarConta();}
-if(sb){sb.auth.getSession().then(async s=>{if(s.data&&s.data.session){usuarioJarvis=s.data.session.user;mostrarConta();await carregarNuvem();}});sb.auth.onAuthStateChange(async (ev,sess)=>{if(sess&&sess.user){usuarioJarvis=sess.user;mostrarConta();await carregarNuvem();}});}
-// 4. Só a data, sem relógio.
-function atualizarData(){const d=new Date();const dias=['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'];document.getElementById('data-topo').textContent=dias[d.getDay()]+' · '+String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0');}
-atualizarData();setInterval(atualizarData,30000);
-// Voz: a voz Smooth Handshake é a voz do Bill no Muse, não existe no
-// navegador do celular. Aqui uso a voz masculina em português mais
-// grave que o celular tiver, tom baixo, ritmo calmo.
+document.addEventListener('visibilitychange',function(){ if(!document.hidden) travarTela(); });
+travarTela();
+
+// Voz: a mais grave em português que o aparelho oferecer, tom 0.7.
+let voz=null;
 function escolherVoz(){
   const vs=speechSynthesis.getVoices();
-  const pt=vs.filter(x=>x.lang&&x.lang.toLowerCase().startsWith('pt'));
-  return pt.find(x=>/daniel/i.test(x.name))||pt.find(x=>/google.*português/i.test(x.name))||pt.find(x=>/microsoft.*(daniel|ricardo)/i.test(x.name))||pt.find(x=>/masculin|male/i.test(x.name))||pt[0]||vs[0];
+  const pt=vs.filter(function(x){return x.lang&&x.lang.toLowerCase().indexOf('pt')===0;});
+  return pt.find(function(x){return /daniel/i.test(x.name);})
+    || pt.find(function(x){return /google.*português/i.test(x.name);})
+    || pt.find(function(x){return /microsoft.*(daniel|ricardo)/i.test(x.name);})
+    || pt.find(function(x){return /masculin|male/i.test(x.name);})
+    || pt[0]||vs[0]||null;
 }
-function status(txt){chat.textContent=txt;}
-function falar(t){
-  status('Respondendo..');
+function atualizarVoz(){ voz=escolherVoz(); }
+if('speechSynthesis' in window){ atualizarVoz(); speechSynthesis.onvoiceschanged=atualizarVoz; }
+
+let microfoneLigado=false, processando=false, reconhecimento=null, ultimoInicio=0;
+function falar(texto){
+  if(!('speechSynthesis' in window)) return;
+  document.body.classList.add('falando');
+  document.body.classList.remove('ouvindo');
   speechSynthesis.cancel();
-  const u=new SpeechSynthesisUtterance(t);
-  u.lang='pt-BR';u.pitch=0.7;u.rate=0.9;
-  const v=escolherVoz();if(v)u.voice=v;
-  u.onend=function(){status('Pronto, senhor.');};
+  const u=new SpeechSynthesisUtterance(texto);
+  u.lang='pt-BR'; u.pitch=0.7; u.rate=0.9;
+  if(voz) u.voice=voz;
+  u.onend=function(){ terminarFala(); };
+  u.onerror=function(){ terminarFala(); };
   speechSynthesis.speak(u);
-  setTimeout(function(){if(chat.textContent==='Respondendo..')status('Pronto, senhor.');},8000);
+  setTimeout(function(){ if(document.body.classList.contains('falando')&&!speechSynthesis.speaking) terminarFala(); },12000);
 }
-function atualizarIA(){const s=document.getElementById('ia-status');if(s)s.textContent=localStorage.getItem('jarvis_gemini_key')?'IA ativa':'IA desligada';}
-function ativarGemini(){
- const atual=localStorage.getItem('jarvis_gemini_key');
- const k=prompt(atual?'Chave do Gemini (já tem uma salva, cole outra para trocar):':'Cole a chave do Gemini:');
- if(!k)return;
- localStorage.setItem('jarvis_gemini_key',k.trim());
- atualizarIA();
- falar('Gemini ativado, senhor. Pode fazer perguntas abertas.');
+function terminarFala(){
+  document.body.classList.remove('falando');
+  processando=false;
+  if(microfoneLigado){ document.body.classList.add('ouvindo'); setTimeout(function(){ if(microfoneLigado&&!processando) iniciarReconhecimento(); },350); }
 }
-atualizarIA();
-async function responderIA(q){
- const key=localStorage.getItem('jarvis_gemini_key');
- if(!key) return null;
- try{
-  const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key='+key,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:'Você é o Jarvis, assistente virtual do senhor David. Responda em português, curto e educado. Pergunta: '+q}]}]})});
-  const d=await r.json();
-  return d.candidates && d.candidates[0] && d.candidates[0].content && d.candidates[0].content.parts && d.candidates[0].content.parts[0] ? d.candidates[0].content.parts[0].text : null;
- }catch(e){return null;}
+function responderLocal(q){
+  const h=new Date();
+  if(/que horas|horas são/.test(q)) return 'Agora são '+String(h.getHours()).padStart(2,'0')+':'+String(h.getMinutes()).padStart(2,'0')+'.';
+  if(/que dia|data de hoje|que data/.test(q)) return 'Hoje é '+h.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+'.';
+  if(/quem é você|quem voce/.test(q)) return 'Sou o Jarvis, seu assistente.';
+  if(/obrigado/.test(q)) return 'Às ordens.';
+  if(/bom dia/.test(q)) return 'Bom dia.';
+  if(/boa tarde/.test(q)) return 'Boa tarde.';
+  if(/boa noite/.test(q)) return 'Boa noite.';
+  if(/^(oi|olá|ola)\b/.test(q)) return 'Olá. Em que posso ajudar?';
+  return null;
 }
-function rotinaHoje(){
-  const hs=lerHorarios().filter(function(x){return x.quando>Date.now()-12*60*60*1000;}).sort(function(a,b){return a.quando-b.quando;});
-  if(!hs.length) return 'Nenhum horário salvo neste aparelho, senhor. Para adicionar, diga: me lembra de algo, às, e o horário.';
-  return 'Sua rotina salva neste aparelho, senhor: '+hs.map(function(x){const d=new Date(x.quando);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+' '+x.texto;}).join('; ')+'.';
+async function perguntarGemini(pergunta){
+  const chave=localStorage.getItem('jarvis_gemini_key');
+  if(!chave) return null;
+  try{
+    const controle=new AbortController();
+    const tempo=setTimeout(function(){ controle.abort(); },20000);
+    const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key='+chave,{
+      method:'POST',headers:{'Content-Type':'application/json'},signal:controle.signal,
+      body:JSON.stringify({contents:[{parts:[{text:'Você é o Jarvis, um assistente virtual. Responda em português, de forma curta e direta. Pergunta: '+pergunta}]}]})
+    });
+    clearTimeout(tempo);
+    const d=await r.json();
+    if(d.candidates&&d.candidates[0]&&d.candidates[0].content&&d.candidates[0].content.parts&&d.candidates[0].content.parts[0]) return d.candidates[0].content.parts[0].text;
+    return null;
+  }catch(e){ return null; }
 }
-async function responder(q){
- const ql=q.toLowerCase();
- if(ql.startsWith('chave ')){const k=q.trim().slice(6).trim();localStorage.setItem('jarvis_gemini_key',k);atualizarIA();return 'Chave salva só neste celular, senhor.';}
- if(ql==='tirar chave'||ql==='remover chave'){localStorage.removeItem('jarvis_gemini_key');atualizarIA();return 'Chave apagada, senhor.';}
- if(ql.includes('rotina')){status('Executando tarefa..');return rotinaHoje();}
- if(ql.includes('bebi água')||ql.includes('bebi agua')){status('Executando tarefa..');const n=lerAgua()+1;localStorage.setItem('jarvis_agua',String(n));localStorage.setItem('jarvis_agua_proxima',String(Date.now()+45*60*1000));atualizarEspacos();return 'Anotado, senhor. Hoje já são '+n+' copos de água. Aviso de novo em 45 minutos.';}
- if(ql.includes('ativar avisos')||ql.includes('avisos')){status('Executando tarefa..');try{await Notification.requestPermission();}catch(e){}const ea=document.getElementById('esp-avisos'); if(ea) ea.textContent='Avisos ativados';return 'Avisos ativados, senhor.';}
- if(ql.includes('adiciona no mercado')||ql.includes('adicionar no mercado')){status('Executando tarefa..');const t=q.slice(q.toLowerCase().indexOf('mercado')+7).replace(/^[: ]+/,'');const itens=t.split(/ e |,|;/).map(s=>s.trim()).filter(Boolean);const lista=JSON.parse(localStorage.getItem('jarvis_mercado')||'[]');lista.push(...itens);gravarLista('jarvis_mercado',lista);return 'Adicionei no mercado, senhor: '+itens.join(', ')+'.';}
- if(ql.includes('o que tem no mercado')||ql.includes('lista do mercado')||ql==='mercado'){const lista=JSON.parse(localStorage.getItem('jarvis_mercado')||'[]');return lista.length?'No mercado tem, senhor: '+lista.join(', ')+'.':'A lista do mercado está vazia, senhor.';}
- if(ql.includes('me lembra de')||ql.includes('me lembre de')){status('Executando tarefa..');const t=q.slice(q.toLowerCase().indexOf('de ')+3).trim();const lems=JSON.parse(localStorage.getItem('jarvis_lembretes')||'[]');lems.push(t);gravarLista('jarvis_lembretes',lems);const m=t.match(/(.+?)\s+(?:às|as|a)\s+(\d{1,2})(?:[:h](\d{2}))?\s*$/i);if(m){const hh=Number(m[2]),mm=m[3]?Number(m[3]):0;if(hh>=0&&hh<=23&&mm>=0&&mm<=59){const quando=new Date();quando.setHours(hh,mm,0,0);if(quando.getTime()<=Date.now())quando.setDate(quando.getDate()+1);const hs=lerHorarios();hs.push({texto:m[1].trim(),quando:quando.getTime(),avisado:false});gravarHorarios(hs);return 'Anotado neste aparelho, senhor: '+m[1].trim()+' às '+String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0')+'.';}}return 'Anotei para lembrar, senhor.';}
- if(ql.includes('o que tenho que lembrar')||ql.includes('meus lembretes')||ql==='lembretes'){const lems=JSON.parse(localStorage.getItem('jarvis_lembretes')||'[]');return lems.length?'Seus lembretes, senhor: '+lems.join('; ')+'.':'Você não tem lembretes, senhor.';}
- if(ql.includes('abrir whatsapp')||ql.includes('abrir o whatsapp')||ql==='whatsapp'){status('Executando tarefa..');window.open('https://wa.me/','_blank');return 'Abrindo o WhatsApp, senhor.';}
- if(ql.includes('abrir youtube')||ql.includes('abrir o youtube')||ql==='youtube'){status('Executando tarefa..');window.open('https://www.youtube.com/','_blank');return 'Abrindo o YouTube, senhor.';}
- if(ql.includes('abrir mapa')||ql.includes('abrir o mapa')||ql.includes('abrir maps')||ql==='mapa'){status('Executando tarefa..');window.open('https://www.google.com/maps','_blank');return 'Abrindo o mapa, senhor.';}
- if(ql.includes('pesquisar ')){status('Executando tarefa..');const t=q.slice(ql.indexOf('pesquisar ')+10);window.open('https://www.google.com/search?q='+encodeURIComponent(t),'_blank');return 'Pesquisando '+t+', senhor.';}
- if(ql.includes('ligar para')){return 'Para ligar, senhor, me diga o número, que eu abro a ligação.';}
- if(ql.includes('hora')) return 'Agora são '+new Date().toLocaleTimeString('pt-BR')+'.';
- if(ql.includes('data')) return 'Hoje é '+new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+'.';
- if(ql.includes('quem é você')||ql.includes('quem voce')) return 'Sou o seu assistente, senhor.';
- if(ql.includes('obrigado')) return 'Às ordens, senhor.';
- if(ql.includes('bom dia')||ql.includes('boa tarde')||ql.includes('boa noite')){const h=new Date().getHours();return (h<12?'Bom dia':(h<18?'Boa tarde':'Boa noite'))+', senhor. Hoje é '+new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'})+'. '+rotinaHoje();}
- if(ql.includes('oi')||ql.includes('olá')||ql.includes('ola')) return 'Olá, senhor. Em que posso ajudar?';
- const ia=await responderIA(q);
- if(ia) return ia;
- if(!localStorage.getItem('jarvis_gemini_key')) return 'Para perguntas abertas, diga: ativar gemini, senhor.';
- return 'Entendido, senhor.';
+async function responder(pergunta){
+  const local=responderLocal(pergunta);
+  if(local) return local;
+  const ia=await perguntarGemini(pergunta);
+  if(ia) return ia;
+  if(!localStorage.getItem('jarvis_gemini_key')) return 'Ainda não tenho a chave da inteligência. Segure a bola para digitar.';
+  return 'Não consegui falar com a inteligência agora.';
 }
-async function atalho(qual){
-  status('Pensando..');
-  const mapa={rotina:'rotina de hoje',horas:'que horas são',agua:'bebi água',avisos:'ativar avisos'};
-  falar(await responder(mapa[qual]||qual));
+function processar(texto){
+  processando=true;
+  document.body.classList.remove('ouvindo');
+  responder(texto.toLowerCase()).then(falar);
 }
-function ouvir(){
+function iniciarReconhecimento(){
   const R=window.SpeechRecognition||window.webkitSpeechRecognition;
-  if(!R){falar('Seu navegador não suporta voz, senhor.');return;}
-  document.getElementById('nucleo').classList.add('ouvindo');status('Ouvindo..');
-  const r=new R();r.lang='pt-BR';
-  r.onresult=function(e){document.getElementById('nucleo').classList.remove('ouvindo');status('Pensando..');responder(e.results[0][0].transcript).then(falar);};
-  r.onerror=function(){document.getElementById('nucleo').classList.remove('ouvindo');status('Toque no círculo para falar.');};
-  r.onend=function(){document.getElementById('nucleo').classList.remove('ouvindo');};
-  r.start();
+  if(!R){ microfoneLigado=false; document.body.classList.remove('ouvindo'); falar('Este navegador não suporta voz.'); return; }
+  if(Date.now()-ultimoInicio<800){ setTimeout(function(){ if(microfoneLigado&&!processando) iniciarReconhecimento(); },500); return; }
+  ultimoInicio=Date.now();
+  const r=new R();
+  r.lang='pt-BR'; r.continuous=true; r.interimResults=false; r.maxAlternatives=1;
+  reconhecimento=r;
+  r.onresult=function(e){
+    if(!microfoneLigado) return;
+    const texto=e.results[e.results.length-1][0].transcript;
+    try{ r.stop(); }catch(err){}
+    processar(texto);
+  };
+  r.onerror=function(e){
+    if(e.error==='not-allowed'||e.error==='service-not-allowed'){
+      microfoneLigado=false; document.body.classList.remove('ouvindo');
+      falar('O microfone não foi permitido.');
+    } else if(e.error==='no-speech'&&microfoneLigado&&!processando){
+      setTimeout(function(){ if(microfoneLigado&&!processando) iniciarReconhecimento(); },300);
+    }
+  };
+  r.onend=function(){ if(microfoneLigado&&!processando) setTimeout(function(){ if(microfoneLigado&&!processando) iniciarReconhecimento(); },300); };
+  try{ r.start(); }catch(e){}
 }
-function appJaInstalado(){return window.__jarvisAppInstalado===true||window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;}
-function atualizarBotaoInstalar(){const b=document.getElementById('btn-instalar');if(!b)return;if(appJaInstalado()){b.style.display='none';return;}b.style.display='';}
-window.addEventListener('jarvis-instalar-pronto',atualizarBotaoInstalar);
-async function instalarApp(){
-  if(appJaInstalado()){atualizarBotaoInstalar();return;}
-  if(!window.__jarvisConviteInstalar){
-    await new Promise(function(res){let ok=false;function fim(){if(ok)return;ok=true;window.removeEventListener('jarvis-instalar-pronto',fim);res();}window.addEventListener('jarvis-instalar-pronto',fim);setTimeout(fim,900);});
-    if(appJaInstalado()){atualizarBotaoInstalar();return;}
+function pararReconhecimento(){ try{ if(reconhecimento) reconhecimento.stop(); }catch(e){} reconhecimento=null; }
+function alternarMicrofone(){
+  if(microfoneLigado){
+    microfoneLigado=false; processando=false;
+    pararReconhecimento();
+    speechSynthesis.cancel();
+    document.body.classList.remove('ouvindo','falando');
+  } else {
+    microfoneLigado=true;
+    document.body.classList.add('ouvindo');
+    iniciarReconhecimento();
   }
-  const convite=window.__jarvisConviteInstalar;
-  if(convite){
-    window.__jarvisConviteInstalar=null;
-    try{await convite.prompt();const e=await convite.userChoice;if(e&&e.outcome==='accepted'){window.__jarvisAppInstalado=true;document.documentElement.classList.add('jarvis-app-instalado');}}
-    catch(err){}
-    atualizarBotaoInstalar();return;
-  }
 }
-function checarAvisos(){
-  const hs=lerHorarios();let mudou=false;
-  hs.forEach(function(x){if(!x.avisado&&x.quando<=Date.now()){x.avisado=true;mudou=true;notificarAlarme('Senhor, lembrete: '+x.texto+'.');}});
-  const restantes=hs.filter(function(x){return x.quando>Date.now()-24*60*60*1000;});
-  if(mudou||restantes.length!==hs.length) gravarHorarios(restantes);
-  const prox=Number(localStorage.getItem('jarvis_agua_proxima')||0);
-  if(prox&&Date.now()>=prox){localStorage.removeItem('jarvis_agua_proxima');notificarAlarme('Senhor, hora de tomar água. Diga: bebi água.');}
+function pedirChave(){
+  const atual=localStorage.getItem('jarvis_gemini_key');
+  const k=prompt(atual?'Chave do Gemini (já tem uma salva — cole outra para trocar, ou deixe vazio para apagar):':'Cole a chave do Gemini:');
+  if(k===null) return;
+  if(k.trim()){ localStorage.setItem('jarvis_gemini_key',k.trim()); falar('Chave salva só neste celular.'); }
+  else { localStorage.removeItem('jarvis_gemini_key'); falar('Chave apagada.'); }
 }
-setInterval(checarAvisos,20000);
-atualizarBotaoInstalar();
-atualizarEspacos();
-checarAvisos();
-atualizarIA();
-if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(function(){});}
+const bola=document.getElementById('bola');
+let tempoPressao=null, pressaoLonga=false;
+bola.addEventListener('pointerdown',function(){
+  pressaoLonga=false;
+  tempoPressao=setTimeout(function(){ pressaoLonga=true; pedirChave(); },650);
+});
+['pointerup','pointerleave','pointercancel'].forEach(function(ev){
+  bola.addEventListener(ev,function(){ clearTimeout(tempoPressao); });
+});
+bola.addEventListener('click',function(){
+  if(pressaoLonga){ pressaoLonga=false; return; }
+  alternarMicrofone();
+});
+if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
+  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(function(){});
+}
 </script>
 </body>
 </html>
